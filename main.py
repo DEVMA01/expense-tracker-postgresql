@@ -10,6 +10,9 @@ from expenses import get_total_spending
 from expenses import calculate_total_spending_by_category
 from validation import validate_expense_id
 from validation import validate_amount
+from decimal import Decimal
+from validation import validate_description
+from validation import validate_category
 
 
 def display_expenses():
@@ -48,21 +51,46 @@ while True:
         print("GOODBYE!!")
         break
     elif choice == "1":
-
-        description = input("Enter the expense description : ")
         while True:
-            amount = input("Enter amount of expense : ")
-            validate = validate_amount(amount)
+            description = input("Enter the expense description : ")
+
+            validate = validate_description(description)
+
             if not validate:
-                print("Enter a correct amount ")
+                print("Enter a correct description")
                 continue
 
-            category = input("Enter expense category : ")
-
-            add_expense(description, amount, category)
-
-            print("Expense successfully added")
+            description = validate
             break
+        while True:
+            amount = input(
+                "Enter amount : "
+            )
+
+            validate = validate_amount(amount)
+
+            if not validate:
+                print("Enter a correct amount")
+                continue
+
+            amount = Decimal(amount)
+
+            break
+
+        while True:
+            category = input("Enter the expense category : ")
+
+            validate = validate_category(category)
+
+            if not validate:
+                print("Enter a correct category")
+                continue
+
+            category = validate
+            break
+
+        add_expense(description, amount, category)
+        print("Expense successfully added")
 
     elif choice == "2":
         display_expenses()
@@ -114,8 +142,22 @@ while True:
         {'AMOUNT':<15}: {expense[2]}
         {'CATEGORY':<15}: {expense[3]}
         """)
-            new_description = input(
-                "Enter new description (press Enter to keep current):")
+            while True:
+
+                new_description = input(
+                    "Enter new description (Press enter to keep current):")
+                if new_description == "":
+                    description = expense[1]
+                    break
+
+                validate = validate_description(new_description)
+
+                if not validate:
+                    print("Enter a new description")
+                    continue
+
+                description = validate
+                break
 
             while True:
                 new_amount = input(
@@ -132,20 +174,25 @@ while True:
                     print("Enter a correct amount")
                     continue
 
-                amount = new_amount
+                amount = Decimal(new_amount)
                 break
 
-            new_category = input(
-                "Enter new category (press Enter to keep current): ")
+            while True:
 
-            if new_description == "":
-                description = expense[1]
-            else:
-                description = new_description
-            if new_category == "":
-                category = expense[3]
-            else:
-                category = new_category
+                new_category = input(
+                    "Enter new category (Press enter to keep current):")
+                if new_category == "":
+                    category = expense[3]
+                    break
+
+                validate = validate_category(new_category)
+
+                if not validate:
+                    print("Enter a new category")
+                    continue
+
+                category = validate
+                break
 
             update_expense(expense_id, description, amount, category)
             print("Expense updated")
