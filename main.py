@@ -15,15 +15,30 @@ from validation import validate_description
 from validation import validate_category
 
 
-def display_expenses():
-    expenses = get_expenses()
-    print(f"{'=' * 20} ALL EXPENSES {'=' * 20}")
+def display_expense_records(expenses):
     print(
-        f"{'ID':<5}{'DESCRIPTION':<20}{'AMOUNT':<15}{'CATEGORY':<20}{'DATE AND TIME'}")
+        f"{'ID':<5}{'DESCRIPTION':<20}{'AMOUNT':<15}{'CATEGORY':<20}{'DATE AND TIME'}"
+    )
+
     for expense in expenses:
         print(
             f"{expense[0]:<5}{expense[1]:<20}{expense[2]:<15}{expense[3]:<20}{expense[4].date()}"
         )
+
+
+def display_expenses():
+    expenses = get_expenses()
+
+    if expenses is False:
+        print("Unable to retrieve expenses.")
+        return
+
+    if not expenses:
+        print("No expenses found.")
+        return
+
+    print(f"{'=' * 20} ALL EXPENSES {'=' * 20}")
+    display_expense_records(expenses)
 
 
 while True:
@@ -89,8 +104,12 @@ while True:
             category = validate
             break
 
-        add_expense(description, amount, category)
-        print("Expense successfully added")
+        success = add_expense(description, amount, category)
+
+        if success:
+            print("Expense successfully added.")
+        else:
+            print("Could not add expense.")
 
     elif choice == "2":
         display_expenses()
@@ -208,37 +227,41 @@ while True:
     elif choice == "6":
         category = input("Enter expense category: ").title()
 
-        expenses = (category)
-        print(f"EXPENSES UNDER THE {category.upper()} CATEGORY")
-        print(
-            f"{'ID':<5}{'DESCRIPTION':<20}{'AMOUNT':<15}{'CATEGORY':<20}{'DATE AND TIME'}")
-        for expense in expenses:
-            print(
-                f"{expense[0]:<5}{expense[1]:<20}{expense[2]:<15}{expense[3]:<20}{expense[4].date()}"
-            )
+        expenses = get_expenses_by_category(category)
+
+        if expenses is False:
+            print("Unable to retrieve expenses.")
+        elif not expenses:
+            print("No matching expenses found.")
+        else:
+            print(f"EXPENSES UNDER THE {category.upper()} CATEGORY")
+            display_expense_records(expenses)
 
     elif choice == "7":
         expense_date = input("Enter expense date (YYYY-MM-DD): ")
 
         expenses = get_expenses_by_date(expense_date)
-        print(f"EXPENSES ON  {expense_date} ")
-        print(
-            f"{'ID':<5}{'DESCRIPTION':<20}{'AMOUNT':<15}{'CATEGORY':<20}{'DATE AND TIME'}")
-        for expense in expenses:
-            print(
-                f"{expense[0]:<5}{expense[1]:<20}{expense[2]:<15}{expense[3]:<20}{expense[4].date()}"
-            )
+
+        if expenses is False:
+            print("Unable to retrieve expenses.")
+        elif not expenses:
+            print("No matching expenses found.")
+        else:
+            print(f"EXPENSES ON {expense_date}")
+            display_expense_records(expenses)
+
     elif choice == "8":
         expense_amount = input("Enter expense amount: ")
 
         expenses = get_expenses_by_amount(expense_amount)
-        print(f"EXPENSES OF {expense_amount} ")
-        print(
-            f"{'ID':<5}{'DESCRIPTION':<20}{'AMOUNT':<15}{'CATEGORY':<20}{'DATE AND TIME'}")
-        for expense in expenses:
-            print(
-                f"{expense[0]:<5}{expense[1]:<20}{expense[2]:<15}{expense[3]:<20}{expense[4].date()}"
-            )
+
+        if expenses is False:
+            print("Unable to retrieve expenses.")
+        elif not expenses:
+            print("No matching expenses found.")
+        else:
+            print(f"EXPENSES OF ₦{expense_amount}")
+            display_expense_records(expenses)
 
     elif choice == "9":
         total_spending = get_total_spending()
@@ -249,8 +272,8 @@ while True:
         print(
             f"{'CATEGORY':<15}{'TOTAL'}")
         for category in total_spending:
-            print(
-                f"{category[0]:<15}{category[1]}"
-            )
+            print(display_expense_records(expenses),
+                  f"{category[0]:<15}{category[1]}"
+                  )
     else:
         print("Choose between 0-10")
