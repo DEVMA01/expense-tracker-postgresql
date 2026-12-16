@@ -13,6 +13,7 @@ from validation import validate_amount
 from decimal import Decimal
 from validation import validate_description
 from validation import validate_category
+from validation import validate_date
 
 
 def display_expense_records(expenses):
@@ -117,28 +118,33 @@ while True:
         display_expenses()
 
         while True:
-            by_id = input("Enter expense id : ")
+            by_id = input("Enter expense id: ")
             validate = validate_expense_id(by_id)
+
             if not validate:
-                print("Enter a correct ID ")
+                print("Enter a correct ID.")
                 continue
 
             expense = get_expense(by_id)
 
+            if expense is False:
+                print("Unable to retrieve expense.")
+                break
+
             if expense is None:
-                print("Expense not found")
+                print("Expense not found.")
                 continue
 
             print(f"""{'\nExpense Details'}
-        {'-' * 15}
-        {'ID':<15}: {expense[0]}
-        {'DESCRIPTION':<15}: {expense[1]}
-        {'AMOUNT':<15}: {expense[2]}
-        {'CATEGORY':<15}: {expense[3]}
-        {'DATE':<15}: {expense[4].date()}""")
+            {'-' * 15}
+            {'ID':<15}: {expense[0]}
+            {'DESCRIPTION':<15}: {expense[1]}
+            {'AMOUNT':<15}: {expense[2]}
+            {'CATEGORY':<15}: {expense[3]}
+            {'DATE':<15}: {expense[4].date()}""")
             break
-
     elif choice == "4":
+
         display_expenses()
 
         while True:
@@ -150,10 +156,13 @@ while True:
 
             expense = get_expense(expense_id)
 
-            if expense is None:
-                print("Expense not found")
-                continue
+            if expense is False:
+                print("Unable to retrieve expense.")
+                break
 
+            if expense is None:
+                print("Expense not found.")
+                continue
             print(f"""{'\nCurrent Details'}
             
         {'ID':<15}: {expense[0]}
@@ -213,17 +222,45 @@ while True:
                 category = validate
                 break
 
-            update_expense(expense_id, description, amount, category)
-            print("Expense updated")
+            success = update_expense(expense_id, description, amount, category)
+
+            if success:
+                print("Expense updated successfully.")
+            else:
+                print("Could not update expense.")
+
             break
 
     elif choice == "5":
         display_expenses()
 
-        expense_id = input("\n Enter expense ID to delete : ")
-        delete_expense(expense_id)
+        while True:
+            expense_id = input("\nEnter expense ID to delete: ")
 
-        print("Expense deleted")
+            validate = validate_expense_id(expense_id)
+
+            if not validate:
+                print("Enter a correct ID.")
+                continue
+
+            expense = get_expense(expense_id)
+
+            if expense is False:
+                print("Unable to retrieve expense.")
+                break
+
+            if expense is None:
+                print("Expense not found.")
+                continue
+
+            success = delete_expense(expense_id)
+
+            if success:
+                print("Expense deleted successfully.")
+            else:
+                print("Could not delete expense.")
+
+            break
     elif choice == "6":
         category = input("Enter expense category: ").title()
 
@@ -238,42 +275,76 @@ while True:
             display_expense_records(expenses)
 
     elif choice == "7":
-        expense_date = input("Enter expense date (YYYY-MM-DD): ")
+        while True:
+            expense_date = input("Enter expense date (YYYY-MM-DD): ")
+
+            validate = validate_date(expense_date)
+
+            if not validate:
+                print("Enter a valid date (YYYY-MM-DD).")
+                continue
+
+            expense_date = validate
+            break
 
         expenses = get_expenses_by_date(expense_date)
 
         if expenses is False:
             print("Unable to retrieve expenses.")
+
         elif not expenses:
             print("No matching expenses found.")
+
         else:
             print(f"EXPENSES ON {expense_date}")
             display_expense_records(expenses)
 
     elif choice == "8":
-        expense_amount = input("Enter expense amount: ")
+        while True:
+            expense_amount = input("Enter expense amount: ")
+
+            validate = validate_amount(expense_amount)
+
+            if not validate:
+                print("Enter a correct amount.")
+                continue
+
+            expense_amount = Decimal(expense_amount)
+            break
 
         expenses = get_expenses_by_amount(expense_amount)
 
         if expenses is False:
             print("Unable to retrieve expenses.")
+
         elif not expenses:
             print("No matching expenses found.")
+
         else:
             print(f"EXPENSES OF ₦{expense_amount}")
             display_expense_records(expenses)
-
     elif choice == "9":
         total_spending = get_total_spending()
 
-        print(f"{'TOTAL SPENDING IS ':<5}{total_spending[0]}")
+        if total_spending is False:
+            print("Unable to retrieve total spending.")
+
+        else:
+            total = total_spending[0] or 0
+            print(f"{'TOTAL SPENDING IS ':<5}₦{total}")
     elif choice == "10":
         total_spending = calculate_total_spending_by_category()
-        print(
-            f"{'CATEGORY':<15}{'TOTAL'}")
-        for category in total_spending:
-            print(display_expense_records(expenses),
-                  f"{category[0]:<15}{category[1]}"
-                  )
+
+        if total_spending is False:
+            print("Unable to retrieve spending by category.")
+
+        elif not total_spending:
+            print("No expenses found.")
+
+        else:
+            print(f"{'CATEGORY':<20}{'TOTAL SPENDING'}")
+
+            for category in total_spending:
+                print(f"{category[0]:<20}₦{category[1]}")
     else:
         print("Choose between 0-10")

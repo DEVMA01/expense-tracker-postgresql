@@ -1,4 +1,5 @@
 from decimal import Decimal, InvalidOperation
+from datetime import datetime
 
 
 def validate_expense_id(value):
@@ -8,10 +9,10 @@ def validate_expense_id(value):
 def validate_amount(amount):
     try:
         value = Decimal(amount)
-    except InvalidOperation:
+    except (InvalidOperation, TypeError, ValueError):
         return False
 
-    return value > 0
+    return value.is_finite() and value > 0
 
 
 def validate_description(description):
@@ -36,3 +37,10 @@ def validate_category(category):
         return False
 
     return category
+
+
+def validate_date(date):
+    try:
+        return datetime.strptime(date, "%Y-%m-%d").date()
+    except ValueError:
+        return False
